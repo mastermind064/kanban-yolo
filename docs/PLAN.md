@@ -244,16 +244,16 @@ Goal: Replace local-only board state with backend persistence.
 
 Checklist:
 
-- [ ] Add frontend API client helpers.
-- [ ] Load the board from the backend after sign in.
-- [ ] Persist column rename through the backend.
-- [ ] Persist card move through the backend.
-- [ ] Add simple card editing UI for title and details.
-- [ ] Persist card edits through the backend.
-- [ ] Persist the existing add-card behavior through the backend.
-- [ ] Persist the existing delete-card behavior through the backend.
-- [ ] Add loading and error states without overbuilding.
-- [ ] Refresh UI from backend responses after mutations.
+- [x] Add frontend API client helpers.
+- [x] Load the board from the backend after sign in.
+- [x] Persist column rename through the backend.
+- [x] Persist card move through the backend.
+- [x] Add simple card editing UI for title and details.
+- [x] Persist card edits through the backend.
+- [x] Persist the existing add-card behavior through the backend.
+- [x] Persist the existing delete-card behavior through the backend.
+- [x] Add loading and error states without overbuilding.
+- [x] Refresh UI from backend responses after mutations.
 
 Tests:
 
@@ -268,6 +268,18 @@ Success criteria:
 - UI state matches backend state after each supported operation.
 - Cards can be edited and the edits persist.
 - Local-only `initialData` is used only as seed/default data, not as the live source after login.
+
+Verification notes:
+
+- Drag-and-drop bug was reproduced before the fix: after emptying Review, dropping `card-1` back into Review failed (`reviewHasCard1: false`).
+- Drag-and-drop now prioritizes pointer collisions before closest-corner fallback; the same Docker repro passed (`reviewHasCard1: true`, no console errors).
+- Frontend unit tests passed with `npm run test:unit`.
+- Frontend lint passed with `npm run lint`.
+- Frontend static export passed with `npm run build`.
+- Frontend Playwright e2e tests passed with `npm run test:e2e`, including empty Review drag regression and edit-after-refresh coverage.
+- Backend tests passed with `uv --native-tls run pytest` from `backend/`.
+- Docker build/start passed with `docker compose up --build -d`.
+- Docker rendered persistence smoke passed: login, load 5 columns, add card, drag to Review, edit card, reload, verify card still persisted, cleanup card, and no console errors.
 
 ## Part 8: AI Connectivity
 

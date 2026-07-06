@@ -81,6 +81,42 @@ const findColumnId = (columns: Column[], id: string) => {
   return columns.find((column) => column.cardIds.includes(id))?.id;
 };
 
+export const getCardMoveTarget = (
+  columns: Column[],
+  activeId: string,
+  overId: string
+) => {
+  const activeColumnId = findColumnId(columns, activeId);
+  const overColumnId = findColumnId(columns, overId);
+
+  if (!activeColumnId || !overColumnId) {
+    return null;
+  }
+
+  const targetColumn = columns.find((column) => column.id === overColumnId);
+  if (!targetColumn) {
+    return null;
+  }
+
+  if (isColumnId(columns, overId)) {
+    return {
+      targetColumnId: overColumnId,
+      targetIndex: targetColumn.cardIds.filter((cardId) => cardId !== activeId)
+        .length,
+    };
+  }
+
+  const overIndex = targetColumn.cardIds.indexOf(overId);
+  if (overIndex === -1) {
+    return null;
+  }
+
+  return {
+    targetColumnId: overColumnId,
+    targetIndex: overIndex,
+  };
+};
+
 export const moveCard = (
   columns: Column[],
   activeId: string,

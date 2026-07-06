@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
 import { AuthGate } from "@/components/AuthGate";
+import { initialData } from "@/lib/kanban";
 
 const jsonResponse = (body: unknown, status = 200) =>
   Promise.resolve({
@@ -35,7 +36,8 @@ describe("AuthGate", () => {
       .mockResolvedValueOnce(jsonResponse({ authenticated: false }))
       .mockResolvedValueOnce(
         jsonResponse({ authenticated: true, username: "user" })
-      );
+      )
+      .mockResolvedValueOnce(jsonResponse(initialData));
     vi.stubGlobal("fetch", fetchMock);
 
     render(<AuthGate />);
@@ -79,6 +81,7 @@ describe("AuthGate", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ authenticated: true, username: "user" }))
+      .mockResolvedValueOnce(jsonResponse(initialData))
       .mockResolvedValueOnce(jsonResponse({ authenticated: false }));
     vi.stubGlobal("fetch", fetchMock);
 

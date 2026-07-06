@@ -1,4 +1,4 @@
-import { moveCard, type Column } from "@/lib/kanban";
+import { getCardMoveTarget, moveCard, type Column } from "@/lib/kanban";
 
 describe("moveCard", () => {
   const baseColumns: Column[] = [
@@ -21,5 +21,16 @@ describe("moveCard", () => {
     const result = moveCard(baseColumns, "card-1", "col-b");
     expect(result[0].cardIds).toEqual(["card-2"]);
     expect(result[1].cardIds).toEqual(["card-3", "card-1"]);
+  });
+
+  it("resolves backend move targets", () => {
+    expect(getCardMoveTarget(baseColumns, "card-2", "card-3")).toEqual({
+      targetColumnId: "col-b",
+      targetIndex: 0,
+    });
+    expect(getCardMoveTarget(baseColumns, "card-1", "col-b")).toEqual({
+      targetColumnId: "col-b",
+      targetIndex: 1,
+    });
   });
 });
