@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Management MVP</title>
+    <style>
+      :root {
+        --accent-yellow: #ecad0a;
+        --primary-blue: #209dd7;
+        --secondary-purple: #753991;
+        --navy-dark: #032147;
+        --gray-text: #888888;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #f7f8fb;
+        color: var(--navy-dark);
+        font-family: Arial, sans-serif;
+      }
+
+      main {
+        width: min(720px, calc(100% - 32px));
+        border-top: 6px solid var(--accent-yellow);
+        background: white;
+        padding: 32px;
+        box-shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 32px;
+      }
+
+      p {
+        color: var(--gray-text);
+        line-height: 1.6;
+      }
+
+      button {
+        border: 0;
+        background: var(--secondary-purple);
+        color: white;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      #api-result {
+        margin-top: 16px;
+        color: var(--primary-blue);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Project Management MVP</h1>
+      <p>
+        FastAPI is serving this temporary static page. Part 3 will replace it
+        with the static Next.js Kanban app.
+      </p>
+      <button type="button" id="check-api">Check API</button>
+      <div id="api-result" role="status">API not checked yet.</div>
+    </main>
+    <script>
+      const button = document.querySelector("#check-api");
+      const result = document.querySelector("#api-result");
+
+      button.addEventListener("click", async () => {
+        result.textContent = "Checking API...";
+        const response = await fetch("/api/health");
+        const data = await response.json();
+        result.textContent = `API status: ${data.status}`;
+      });
+    </script>
+  </body>
+</html>
