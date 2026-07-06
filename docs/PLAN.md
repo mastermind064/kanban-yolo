@@ -152,14 +152,14 @@ Goal: Define the SQLite schema and document the database approach before impleme
 
 Checklist:
 
-- [ ] Create a database design document in `docs/`.
-- [ ] Define a `users` table that supports future multiple users.
-- [ ] Define a `boards` table with `data_json` for the full Kanban board.
-- [ ] Include timestamps only if they are useful for implementation and tests.
-- [ ] Define the initial board JSON shape.
-- [ ] Define how one board is associated with one user for the MVP.
-- [ ] Define the allowed board operations and validation rules.
-- [ ] Get user sign-off before implementing the database.
+- [x] Create a database design document in `docs/`.
+- [x] Define a `users` table that supports future multiple users.
+- [x] Define a `boards` table with `data_json` for the full Kanban board.
+- [x] Include timestamps only if they are useful for implementation and tests.
+- [x] Define the initial board JSON shape.
+- [x] Define how one board is associated with one user for the MVP.
+- [x] Define the allowed board operations and validation rules.
+- [x] Get user sign-off before implementing the database.
 
 Proposed starting schema:
 
@@ -167,20 +167,24 @@ Proposed starting schema:
 CREATE TABLE users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE,
-  password TEXT NOT NULL
+  password TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE boards (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL UNIQUE,
   data_json TEXT NOT NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id)
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 ```
 
 Tests:
 
 - Schema review against MVP requirements.
+- Documentation consistency check between `docs/PLAN.md` and `docs/DATABASE.md`.
 - Later implementation should include database initialization tests.
 
 Success criteria:
@@ -196,17 +200,17 @@ Goal: Add API routes that persist and mutate the Kanban board for the signed-in 
 
 Checklist:
 
-- [ ] Initialize SQLite automatically if the database file does not exist.
-- [ ] Seed the hardcoded MVP user if missing.
-- [ ] Create a default board for the user if missing.
-- [ ] Add route to read the signed-in user's board.
-- [ ] Add route to update a card.
-- [ ] Add route to add a card.
-- [ ] Add route to delete a card.
-- [ ] Add route to move a card.
-- [ ] Add route to rename a column.
-- [ ] Add simple request validation for board operations.
-- [ ] Keep API responses small and predictable.
+- [x] Initialize SQLite automatically if the database file does not exist.
+- [x] Seed the hardcoded MVP user if missing.
+- [x] Create a default board for the user if missing.
+- [x] Add route to read the signed-in user's board.
+- [x] Add route to update a card.
+- [x] Add route to add a card.
+- [x] Add route to delete a card.
+- [x] Add route to move a card.
+- [x] Add route to rename a column.
+- [x] Add simple request validation for board operations.
+- [x] Keep API responses small and predictable.
 
 Tests:
 
@@ -226,6 +230,13 @@ Success criteria:
 - The signed-in user has one persistent board.
 - Supported board operations update `boards.data_json`.
 - Invalid operations return clear errors without corrupting the board.
+
+Verification notes:
+
+- Backend tests passed with `uv --native-tls run pytest`.
+- Docker build/start passed with `docker compose up --build -d`.
+- Docker API smoke passed for unauthenticated board rejection, login, read board, rename column, add card, update card, move card, delete card, and SQLite file creation.
+- Local Docker database was reset to the default board after mutation smoke testing.
 
 ## Part 7: Frontend + Backend Persistence
 

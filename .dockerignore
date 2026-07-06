@@ -10,3 +10,4 @@ frontend/out
 frontend/test-results
 frontend/playwright-report
 .env
+data

@@ -9,11 +9,15 @@ This directory contains the FastAPI backend for the Project Management MVP.
 - Expose `/api/health` for a simple API smoke test.
 - Expose MVP auth routes: `/api/login`, `/api/logout`, and `/api/session`.
 - Hardcoded MVP credentials are `user` / `password`.
+- Store one SQLite-backed board per signed-in user in `boards.data_json`.
+- Expose board routes under `/api/board`.
 - Use `uv` for dependency management in Docker.
 
 ## Structure
 
 - `app/main.py` defines the FastAPI application.
+- `app/database.py` owns SQLite initialization, seed data, and board mutations.
+- `app/board_data.py` owns the default Kanban board.
 - `static/index.html` is the temporary fallback page.
 - `tests/` contains backend tests.
 - `pyproject.toml` defines backend dependencies and pytest configuration.
@@ -26,4 +30,4 @@ This directory contains the FastAPI backend for the Project Management MVP.
 ## Constraints
 
 - Keep the backend simple and local-first.
-- Do not add database or OpenRouter integration until the planned parts that introduce them.
+- Do not add OpenRouter integration until the planned part that introduces it.
