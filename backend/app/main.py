@@ -1,11 +1,13 @@
 from pathlib import Path
 from secrets import compare_digest
-from typing import Annotated
+from typing import Annotated, Any, Literal
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from .ai_client import AIClientError, generate_board_ai_response
+from .ai_operations import AIOperationError, apply_confirmed_operations
 from .database import (
     BoardError,
     add_card,
@@ -54,6 +56,20 @@ class MoveCardRequest(BaseModel):
     targetIndex: int
 
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AIChatRequest(BaseModel):
+    message: str
+    history: list[ChatMessage] = Field(default_factory=list)
+
+
+class ApplyAIOperationsRequest(BaseModel):
+    operations: list[dict[str, Any]]
+
+
 def require_username(
     pm_session: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
 ) -> str:
@@ -63,6 +79,10 @@ def require_username(
 
 
 def board_error(error: BoardError) -> HTTPException:
+    return HTTPException(status_code=400, detail=str(error))
+
+
+def ai_operation_error(error: AIOperationError) -> HTTPException:
     return HTTPException(status_code=400, detail=str(error))
 
 
@@ -161,6 +181,35 @@ def move_board_card(
         return move_card(card_id, payload.targetColumnId, payload.targetIndex, username)
     except BoardError as error:
         raise board_error(error) from error
+
+
+@app.post("/api/ai/chat")
+def chat_with_ai(
+    payload: AIChatRequest,
+    username: Annotated[str, Depends(require_username)],
+) -> dict[str, Any]:
+    board = get_or_create_board(username)
+    try:
+        return generate_board_ai_response(
+            board,
+            payload.message,
+            [message.model_dump() for message in payload.history],
+        )
+    except AIOperationError as error:
+        raise ai_operation_error(error) from error
+    except AIClientError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@app.post("/api/ai/apply")
+def apply_ai_operations(
+    payload: ApplyAIOperationsRequest,
+    username: Annotated[str, Depends(require_username)],
+):
+    try:
+        return apply_confirmed_operations(payload.operations, username)
+    except AIOperationError as error:
+        raise ai_operation_error(error) from error
 
 
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

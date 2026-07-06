@@ -49,3 +49,11 @@ sh scripts/stop-mac.sh
 ```sh
 curl http://localhost:8000/api/health
 ```
+
+AI connectivity from `backend/`:
+
+```sh
+uv --native-tls run python scripts/ai_smoke.py
+```
+
+Set `OPENAI_CA_BUNDLE` only if your network requires an extra PEM certificate bundle.

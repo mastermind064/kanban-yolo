@@ -8,6 +8,7 @@ This document is the execution checklist for the Project Management MVP.
 - SQLite will use `users` and `boards` tables. `boards.data_json` stores the full Kanban board JSON.
 - AI board changes will use limited operations first: `update_card`, `move_card`, and `rename_column`.
 - AI-proposed changes require user confirmation before being applied.
+- AI connectivity will use the OpenAI Responses API with model `gpt-5.4-mini`.
 - Keep the MVP simple and local. Do not add extra product features unless explicitly requested.
 
 ## Part 1: Plan
@@ -283,20 +284,21 @@ Verification notes:
 
 ## Part 8: AI Connectivity
 
-Goal: Confirm the backend can call OpenRouter using the configured model.
+Goal: Confirm the backend can call the OpenAI Responses API using the configured model.
 
 Checklist:
 
-- [ ] Read `OPENROUTER_API_KEY` from the project root `.env`.
-- [ ] Add OpenRouter client code in the backend.
-- [ ] Configure model as `openai/gpt-oss-120b`.
-- [ ] Add a minimal test route or script for AI connectivity.
-- [ ] Test with a simple prompt such as `2+2`.
-- [ ] Keep API keys out of logs and committed files.
+- [x] Read `OPENAI_API_KEY` from the project root `.env` without logging it.
+- [x] Add OpenAI Responses API client code in the backend.
+- [x] Configure model as `gpt-5.4-mini`.
+- [x] Add a minimal test route or script for AI connectivity.
+- [x] Test with a simple prompt such as `2+2`.
+- [x] Keep API keys out of logs and committed files.
+- [x] Get user approval before implementing the OpenAI connectivity.
 
 Tests:
 
-- Unit tests with mocked OpenRouter responses.
+- Unit tests with mocked OpenAI Responses API responses.
 - Manual connectivity test using the real `.env` key.
 
 Success criteria:
@@ -305,20 +307,29 @@ Success criteria:
 - Real connectivity test returns a valid answer.
 - Missing API key produces a clear configuration error.
 
+Verification notes:
+
+- Backend tests passed with `uv --native-tls run pytest`.
+- Real OpenAI connectivity smoke passed with `uv --native-tls run python scripts/ai_smoke.py`.
+- The smoke prompt was `What is 2+2? Reply with only the number.` and returned `4`.
+- Local Windows smoke initially failed on TLS certificate validation, then passed after adding `truststore` so verification uses the native OS trust store without disabling SSL verification.
+- Docker Compose now passes `.env` into the container through `env_file`.
+- Docker OpenAI smoke passed with `OPENAI_CA_BUNDLE` pointing to a mounted PEM bundle; the backend combines that bundle with certifi and keeps SSL verification enabled.
+
 ## Part 9: AI Structured Board Operations
 
 Goal: Let the backend ask AI for a chat response plus optional limited board operations.
 
 Checklist:
 
-- [ ] Define the AI request payload: board JSON, user message, and conversation history.
-- [ ] Define the structured response schema.
-- [ ] Limit operations to `update_card`, `move_card`, and `rename_column`.
-- [ ] Validate AI output before returning it to the frontend.
-- [ ] Do not apply AI operations automatically.
-- [ ] Return proposed operations to the frontend for user confirmation.
-- [ ] Add an endpoint to apply confirmed operations.
-- [ ] Persist confirmed operations to `boards.data_json`.
+- [x] Define the AI request payload: board JSON, user message, and conversation history.
+- [x] Define the structured response schema.
+- [x] Limit operations to `update_card`, `move_card`, and `rename_column`.
+- [x] Validate AI output before returning it to the frontend.
+- [x] Do not apply AI operations automatically.
+- [x] Return proposed operations to the frontend for user confirmation.
+- [x] Add an endpoint to apply confirmed operations.
+- [x] Persist confirmed operations to `boards.data_json`.
 
 Tests:
 
@@ -334,6 +345,18 @@ Success criteria:
 - AI can propose only supported operations.
 - User confirmation is required before mutation.
 - Confirmed operations persist correctly.
+
+Verification notes:
+
+- Backend tests passed with `uv --native-tls run pytest`.
+- Mocked AI API tests proved `/api/ai/chat` returns proposed operations without mutating the board.
+- Unit tests reject unsupported AI operation types such as `create_card`.
+- Confirmed operation apply tests passed for `rename_column`, `update_card`, and `move_card`.
+- Invalid confirmed operation batches are atomic: if a later operation is invalid, earlier operations in the batch are not persisted.
+- Real OpenAI Structured Outputs smoke passed: a read-only board question returned a message with `operations_count: 0`.
+- Docker build/start passed with `docker compose up --build -d`.
+- Docker endpoint smoke passed for `/api/ai/apply`: confirmed `rename_column` persisted and then restored the original title.
+- Docker OpenAI Structured Outputs smoke passed with `OPENAI_CA_BUNDLE`: read-only board question returned `operations_count: 0`.
 
 ## Part 10: AI Chat Sidebar
 

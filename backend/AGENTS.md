@@ -30,4 +30,4 @@ This directory contains the FastAPI backend for the Project Management MVP.
 ## Constraints
 
 - Keep the backend simple and local-first.
-- Do not add OpenRouter integration until the planned part that introduces it.
+- AI connectivity uses the OpenAI Responses API with model `gpt-5.4-mini`.
