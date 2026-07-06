@@ -178,6 +178,96 @@ const mockBoardApi = async (
       body: JSON.stringify(board),
     });
   });
+
+  await page.route("**/api/ai/chat", async (route) => {
+    const payload = route.request().postDataJSON() as { message: string };
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: `I can update the board for: ${payload.message}`,
+        operations: [
+          {
+            type: "rename_column",
+            columnId: "col-backlog",
+            title: "AI Backlog",
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.route("**/api/ai/apply", async (route) => {
+    const payload = route.request().postDataJSON() as {
+      operations: Array<{
+        type: "rename_column" | "update_card" | "move_card";
+        columnId?: string;
+        cardId?: string;
+        targetColumnId?: string;
+        targetIndex?: number;
+        title?: string;
+        details?: string;
+      }>;
+    };
+
+    for (const operation of payload.operations) {
+      if (operation.type === "rename_column") {
+        board = {
+          ...board,
+          columns: board.columns.map((column) =>
+            column.id === operation.columnId
+              ? { ...column, title: operation.title ?? column.title }
+              : column
+          ),
+        };
+      }
+
+      if (operation.type === "update_card" && operation.cardId) {
+        board = {
+          ...board,
+          cards: {
+            ...board.cards,
+            [operation.cardId]: {
+              ...board.cards[operation.cardId],
+              title: operation.title ?? board.cards[operation.cardId].title,
+              details:
+                operation.details ?? board.cards[operation.cardId].details,
+            },
+          },
+        };
+      }
+
+      if (
+        operation.type === "move_card" &&
+        operation.cardId &&
+        operation.targetColumnId &&
+        typeof operation.targetIndex === "number"
+      ) {
+        board = {
+          ...board,
+          columns: board.columns.map((column) => ({
+            ...column,
+            cardIds: column.cardIds.filter((id) => id !== operation.cardId),
+          })),
+        };
+        board = {
+          ...board,
+          columns: board.columns.map((column) => {
+            if (column.id !== operation.targetColumnId) {
+              return column;
+            }
+            const nextCardIds = [...column.cardIds];
+            nextCardIds.splice(operation.targetIndex ?? nextCardIds.length, 0, operation.cardId);
+            return { ...column, cardIds: nextCardIds };
+          }),
+        };
+      }
+    }
+
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(board),
+    });
+  });
 };
 
 const signIn = async (page: Page) => {
@@ -380,4 +470,25 @@ test("edits a card and keeps it after refresh", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Persistent update")).toBeVisible();
   await expect(page.getByText("Saved through the backend API.")).toBeVisible();
+});
+
+test("confirms proposed AI changes and refreshes the board", async ({ page }) => {
+  await mockAuthApi(page);
+  await mockBoardApi(page);
+  await page.goto("/");
+  await signIn(page);
+
+  const sidebar = page.getByTestId("ai-sidebar");
+  await sidebar.getByLabel("AI message").fill("Rename Backlog");
+  await sidebar.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByText("I can update the board for: Rename Backlog")).toBeVisible();
+  const proposal = page.getByTestId("ai-proposal");
+  await expect(proposal.getByText("Rename col-backlog to \"AI Backlog\"")).toBeVisible();
+  await proposal.getByRole("button", { name: "Confirm" }).click();
+
+  await expect(page.getByText("Changes applied.")).toBeVisible();
+  await expect(
+    page.getByTestId("column-col-backlog").getByLabel("Column title")
+  ).toHaveValue("AI Backlog");
 });

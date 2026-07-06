@@ -24,7 +24,12 @@ export const KanbanColumn = ({
   onDeleteCard,
 }: KanbanColumnProps) => {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
-  const [title, setTitle] = useState(column.title);
+  const [titleState, setTitleState] = useState({
+    draft: column.title,
+    saved: column.title,
+  });
+  const title =
+    titleState.saved === column.title ? titleState.draft : column.title;
 
   const saveTitle = () => {
     if (title.trim() && title !== column.title) {
@@ -57,7 +62,9 @@ export const KanbanColumn = ({
           </div>
           <input
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) =>
+              setTitleState({ draft: event.target.value, saved: column.title })
+            }
             onBlur={saveTitle}
             onKeyDown={handleTitleKeyDown}
             className="mt-3 w-full bg-transparent font-display text-lg font-semibold text-[var(--navy-dark)] outline-none"

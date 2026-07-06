@@ -16,6 +16,10 @@ from .board_data import BoardData
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
+DEFAULT_CA_BUNDLE_PATHS = (
+    Path("/app/data/openai-ca.pem"),
+    PROJECT_ROOT / "data" / "openai-ca.pem",
+)
 OPENAI_MODEL = "gpt-5.4-mini"
 _TRUSTSTORE_CONFIGURED = False
 
@@ -105,6 +109,9 @@ def find_ca_bundle() -> Path | None:
         value = os.environ.get(variable_name, "").strip()
         if value and Path(value).is_file():
             return Path(value)
+    for ca_bundle_path in DEFAULT_CA_BUNDLE_PATHS:
+        if ca_bundle_path.is_file():
+            return ca_bundle_path
     return None
 
 

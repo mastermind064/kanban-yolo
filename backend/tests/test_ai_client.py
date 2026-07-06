@@ -51,6 +51,18 @@ def test_find_ca_bundle_uses_existing_env_path(tmp_path, monkeypatch) -> None:
     assert find_ca_bundle() == ca_bundle
 
 
+def test_find_ca_bundle_uses_default_data_path(tmp_path, monkeypatch) -> None:
+    monkeypatch.delenv("OPENAI_CA_BUNDLE", raising=False)
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+    monkeypatch.delenv("NODE_EXTRA_CA_CERTS", raising=False)
+    ca_bundle = tmp_path / "openai-ca.pem"
+    ca_bundle.write_text("test certificate", encoding="utf-8")
+    monkeypatch.setattr("app.ai_client.DEFAULT_CA_BUNDLE_PATHS", (ca_bundle,))
+
+    assert find_ca_bundle() == ca_bundle
+
+
 def test_create_combined_ca_bundle_includes_extra_ca(tmp_path) -> None:
     ca_bundle = tmp_path / "ca.pem"
     ca_bundle.write_text("EXTRA TEST CERTIFICATE", encoding="utf-8")

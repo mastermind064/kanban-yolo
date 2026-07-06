@@ -364,14 +364,14 @@ Goal: Add the AI chat sidebar to the frontend and connect it to the backend AI w
 
 Checklist:
 
-- [ ] Add a sidebar chat UI that works with the existing Kanban layout.
-- [ ] Send user messages to the backend with conversation context.
-- [ ] Display assistant responses.
-- [ ] Display proposed board operations in a confirmation UI.
-- [ ] Apply confirmed operations through the backend.
-- [ ] Refresh the board after confirmed AI changes.
-- [ ] Keep rejected operations from changing the board.
-- [ ] Add useful loading and error states.
+- [x] Add a sidebar chat UI that works with the existing Kanban layout.
+- [x] Send user messages to the backend with conversation context.
+- [x] Display assistant responses.
+- [x] Display proposed board operations in a confirmation UI.
+- [x] Apply confirmed operations through the backend.
+- [x] Refresh the board after confirmed AI changes.
+- [x] Keep rejected operations from changing the board.
+- [x] Add useful loading and error states.
 
 Tests:
 
@@ -387,3 +387,16 @@ Success criteria:
 - AI changes never apply without user confirmation.
 - Confirmed AI changes persist and refresh the UI.
 - The UI remains simple, clear, and consistent with the project color scheme.
+
+Verification notes:
+
+- Frontend unit tests passed with `npm run test:unit`.
+- Frontend lint passed with `npm run lint`.
+- Frontend static export passed with `npm run build`.
+- Frontend Playwright e2e tests passed with `npm run test:e2e`.
+- Backend tests passed with `uv --native-tls run pytest`.
+- E2E coverage includes proposed AI changes, confirmation, and board refresh.
+- Rejected AI proposals do not call board update in component tests.
+- Docker build/start passed with `docker compose up --build -d`.
+- Rendered Docker smoke passed: sidebar visible, mocked AI proposal displayed, confirmed proposal applied through real `/api/ai/apply`, board title persisted after reload, original title restored, and no console errors.
+- Mobile rendered smoke passed at `390x844`: AI sidebar remains visible below the board layout.
