@@ -199,7 +199,7 @@ const mockBoardApi = async (
   await page.route("**/api/ai/apply", async (route) => {
     const payload = route.request().postDataJSON() as {
       operations: Array<{
-        type: "rename_column" | "update_card" | "move_card";
+        type: "create_card" | "rename_column" | "update_card" | "move_card";
         columnId?: string;
         cardId?: string;
         targetColumnId?: string;
@@ -233,6 +233,27 @@ const mockBoardApi = async (
                 operation.details ?? board.cards[operation.cardId].details,
             },
           },
+        };
+      }
+
+      if (operation.type === "create_card" && operation.columnId) {
+        const id = `card-ai-${cardCounter}`;
+        cardCounter += 1;
+        board = {
+          ...board,
+          cards: {
+            ...board.cards,
+            [id]: {
+              id,
+              title: operation.title ?? "AI card",
+              details: operation.details ?? "No details yet.",
+            },
+          },
+          columns: board.columns.map((column) =>
+            column.id === operation.columnId
+              ? { ...column, cardIds: [...column.cardIds, id] }
+              : column
+          ),
         };
       }
 

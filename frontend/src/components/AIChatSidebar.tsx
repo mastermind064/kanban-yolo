@@ -21,6 +21,9 @@ const operationText = (operation: AIOperation) => {
   if (operation.type === "update_card") {
     return `Update ${operation.cardId} to "${operation.title}"`;
   }
+  if (operation.type === "create_card") {
+    return `Create "${operation.title}" in ${operation.columnId}`;
+  }
   return `Move ${operation.cardId} to ${operation.targetColumnId}`;
 };
 

@@ -25,10 +25,18 @@ export type RenameColumnOperation = {
   title: string;
 };
 
+export type CreateCardOperation = {
+  type: "create_card";
+  columnId: string;
+  title: string;
+  details: string;
+};
+
 export type AIOperation =
   | UpdateCardOperation
   | MoveCardOperation
-  | RenameColumnOperation;
+  | RenameColumnOperation
+  | CreateCardOperation;
 
 export type AIChatResponse = {
   message: string;

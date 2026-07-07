@@ -2,9 +2,9 @@ from copy import deepcopy
 from typing import Any
 
 from .board_data import BoardData
-from .database import get_or_create_board, save_board
+from .database import create_card_id, get_or_create_board, save_board
 
-SUPPORTED_OPERATION_TYPES = {"update_card", "move_card", "rename_column"}
+SUPPORTED_OPERATION_TYPES = {"create_card", "update_card", "move_card", "rename_column"}
 
 
 class AIOperationError(ValueError):
@@ -53,6 +53,18 @@ def validate_operation(operation: Any, board: BoardData) -> dict[str, Any]:
             "details": details,
         }
 
+    if operation_type == "create_card":
+        column_id = require_string(operation.get("columnId"), "columnId")
+        title = require_title(operation.get("title"))
+        details = require_string(operation.get("details"), "details").strip()
+        find_column(board, column_id)
+        return {
+            "type": operation_type,
+            "columnId": column_id,
+            "title": title,
+            "details": details or "No details yet.",
+        }
+
     card_id = require_string(operation.get("cardId"), "cardId")
     target_column_id = require_string(operation.get("targetColumnId"), "targetColumnId")
     target_index = operation.get("targetIndex")
@@ -98,6 +110,16 @@ def mutate_board(board: BoardData, operation: dict[str, Any]) -> None:
         card = board["cards"][operation["cardId"]]
         card["title"] = operation["title"]
         card["details"] = operation["details"]
+        return
+
+    if operation_type == "create_card":
+        card_id = create_card_id(board)
+        board["cards"][card_id] = {
+            "id": card_id,
+            "title": operation["title"],
+            "details": operation["details"],
+        }
+        find_column(board, operation["columnId"])["cardIds"].append(card_id)
         return
 
     for column in board["columns"]:

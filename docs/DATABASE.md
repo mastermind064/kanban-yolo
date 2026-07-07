@@ -218,11 +218,13 @@ Validation:
 
 For the first AI-backed version, AI may only propose:
 
+- `create_card`
 - `update_card`
 - `move_card`
 - `rename_column`
 
 AI-proposed operations must be validated by the same backend operation rules and must not be applied until the user confirms them.
+AI can also answer questions about the read-only sample person profile without proposing board operations.
 
 ## Implementation Notes For Part 6
 

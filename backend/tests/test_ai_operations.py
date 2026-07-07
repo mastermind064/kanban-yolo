@@ -19,6 +19,12 @@ def test_validate_ai_response_payload_accepts_supported_operations() -> None:
                 "cardId": "card-1",
                 "targetColumnId": "col-review",
                 "targetIndex": 0,
+            },
+            {
+                "type": "create_card",
+                "columnId": "col-backlog",
+                "title": "New AI card",
+                "details": "Created from chat.",
             }
         ],
     }
@@ -32,7 +38,28 @@ def test_validate_operation_rejects_unsupported_operation() -> None:
     board = get_or_create_board()
 
     with pytest.raises(AIOperationError, match="Unsupported"):
-        validate_operation({"type": "create_card", "title": "Nope"}, board)
+        validate_operation({"type": "delete_card", "cardId": "card-1"}, board)
+
+
+def test_validate_operation_accepts_create_card() -> None:
+    board = get_or_create_board()
+
+    result = validate_operation(
+        {
+            "type": "create_card",
+            "columnId": "col-backlog",
+            "title": "  New AI card  ",
+            "details": "  ",
+        },
+        board,
+    )
+
+    assert result == {
+        "type": "create_card",
+        "columnId": "col-backlog",
+        "title": "New AI card",
+        "details": "No details yet.",
+    }
 
 
 def test_validate_operation_rejects_missing_card() -> None:
@@ -66,6 +93,12 @@ def test_apply_confirmed_operations_persists_all_operations() -> None:
                 "targetColumnId": "col-review",
                 "targetIndex": 0,
             },
+            {
+                "type": "create_card",
+                "columnId": "col-backlog",
+                "title": "Created by AI",
+                "details": "Created from a confirmed AI proposal.",
+            },
         ],
         "user",
     )
@@ -76,6 +109,15 @@ def test_apply_confirmed_operations_persists_all_operations() -> None:
         column for column in board["columns"] if column["id"] == "col-review"
     )
     assert review_column["cardIds"][0] == "card-1"
+    backlog_column = next(
+        column for column in board["columns"] if column["id"] == "col-backlog"
+    )
+    created_card_id = backlog_column["cardIds"][-1]
+    assert board["cards"][created_card_id]["title"] == "Created by AI"
+    assert (
+        board["cards"][created_card_id]["details"]
+        == "Created from a confirmed AI proposal."
+    )
 
     persisted_board = get_or_create_board()
     assert persisted_board == board

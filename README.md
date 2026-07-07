@@ -69,3 +69,6 @@ When running with Docker, you can also place that PEM file at
 5. Click `Reject` to verify nothing changes, or `Confirm` to apply it.
 6. If you click `Confirm`, rename the column back with:
    `rename_column Issue to Backlog`.
+7. To test card creation, send:
+   `create_card in Backlog with title "Follow up AI test" and details "Created from manual AI test"`.
+8. To test profile answers, send: `Siapa nama profile ini dan apa skillnya?`

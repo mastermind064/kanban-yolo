@@ -13,6 +13,7 @@ from openai import OpenAI, OpenAIError
 
 from .ai_operations import validate_ai_response_payload
 from .board_data import BoardData
+from .profile import PROFILE
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
@@ -43,7 +44,12 @@ AI_RESPONSE_SCHEMA = {
                 "properties": {
                     "type": {
                         "type": "string",
-                        "enum": ["update_card", "move_card", "rename_column"],
+                        "enum": [
+                            "create_card",
+                            "update_card",
+                            "move_card",
+                            "rename_column",
+                        ],
                     },
                     "cardId": {"type": ["string", "null"]},
                     "columnId": {"type": ["string", "null"]},
@@ -173,6 +179,7 @@ def generate_board_ai_response(
             input=json.dumps(
                 {
                     "board": board,
+                    "profile": PROFILE,
                     "message": message,
                     "history": history,
                 },
@@ -206,8 +213,11 @@ def generate_board_ai_response(
 def build_board_instructions() -> str:
     return (
         "You are an assistant for a local project management Kanban board. "
-        "Answer the user briefly and propose board operations only when they "
-        "are clearly requested. Never invent card or column ids. Supported "
-        "operations are update_card, move_card, and rename_column only. "
-        "Return no operations when the user only asks a question."
+        "You can also answer questions about the provided read-only person "
+        "profile. Answer briefly and propose board operations only when they "
+        "are clearly requested. Never invent card or column ids. For "
+        "create_card, use an existing columnId from the board and do not "
+        "invent a cardId. Supported operations are create_card, update_card, "
+        "move_card, and rename_column only. Return no operations when the user "
+        "only asks a question or asks about the profile."
     )

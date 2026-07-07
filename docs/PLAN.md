@@ -6,7 +6,8 @@ This document is the execution checklist for the Project Management MVP.
 
 - Sign in will be handled by the backend with hardcoded credentials: `user` / `password`.
 - SQLite will use `users` and `boards` tables. `boards.data_json` stores the full Kanban board JSON.
-- AI board changes will use limited operations first: `update_card`, `move_card`, and `rename_column`.
+- AI board changes use limited confirmed operations: `create_card`, `update_card`, `move_card`, and `rename_column`.
+- AI can answer questions about the read-only sample person profile.
 - AI-proposed changes require user confirmation before being applied.
 - AI connectivity will use the OpenAI Responses API with model `gpt-5.4-mini`.
 - Keep the MVP simple and local. Do not add extra product features unless explicitly requested.
@@ -324,7 +325,7 @@ Checklist:
 
 - [x] Define the AI request payload: board JSON, user message, and conversation history.
 - [x] Define the structured response schema.
-- [x] Limit operations to `update_card`, `move_card`, and `rename_column`.
+- [x] Limit operations to `create_card`, `update_card`, `move_card`, and `rename_column`.
 - [x] Validate AI output before returning it to the frontend.
 - [x] Do not apply AI operations automatically.
 - [x] Return proposed operations to the frontend for user confirmation.
@@ -350,8 +351,8 @@ Verification notes:
 
 - Backend tests passed with `uv --native-tls run pytest`.
 - Mocked AI API tests proved `/api/ai/chat` returns proposed operations without mutating the board.
-- Unit tests reject unsupported AI operation types such as `create_card`.
-- Confirmed operation apply tests passed for `rename_column`, `update_card`, and `move_card`.
+- Unit tests reject unsupported AI operation types such as `delete_card`.
+- Confirmed operation apply tests passed for `create_card`, `rename_column`, `update_card`, and `move_card`.
 - Invalid confirmed operation batches are atomic: if a later operation is invalid, earlier operations in the batch are not persisted.
 - Real OpenAI Structured Outputs smoke passed: a read-only board question returned a message with `operations_count: 0`.
 - Docker build/start passed with `docker compose up --build -d`.

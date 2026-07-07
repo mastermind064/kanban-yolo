@@ -8,9 +8,11 @@ from app.ai_client import (
     OPENAI_MODEL,
     create_combined_ca_bundle,
     find_ca_bundle,
+    generate_board_ai_response,
     generate_ai_text,
     get_openai_api_key,
 )
+from app.database import get_or_create_board
 
 
 class FakeResponses:
@@ -91,3 +93,25 @@ def test_generate_ai_text_requires_prompt() -> None:
 def test_generate_ai_text_requires_output_text() -> None:
     with pytest.raises(AIClientError, match="text output"):
         generate_ai_text("What is 2+2?", client=FakeClient(""))
+
+
+def test_generate_board_ai_response_sends_profile_context() -> None:
+    client = FakeClient('{"message":"Yoyok is the profile name.","operations":[]}')
+    board = get_or_create_board()
+
+    response = generate_board_ai_response(
+        board,
+        "Siapa nama profile ini?",
+        [{"role": "user", "content": "Halo"}],
+        client=client,
+    )
+
+    assert response == {
+        "message": "Yoyok is the profile name.",
+        "operations": [],
+    }
+    request_payload = client.responses.kwargs
+    assert request_payload["model"] == OPENAI_MODEL
+    assert "profile" in request_payload["input"]
+    assert "yoyok tri wahyono" in request_payload["input"]
+    assert "create_card" in request_payload["instructions"]

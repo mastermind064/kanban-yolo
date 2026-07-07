@@ -30,6 +30,12 @@ describe("AIChatSidebar", () => {
           message: "I can rename Backlog to Ready.",
           operations: [
             { type: "rename_column", columnId: "col-backlog", title: "Ready" },
+            {
+              type: "create_card",
+              columnId: "col-backlog",
+              title: "AI follow-up",
+              details: "Created from chat.",
+            },
           ],
         })
       )
@@ -47,6 +53,9 @@ describe("AIChatSidebar", () => {
     ).toBeInTheDocument();
     const proposal = await screen.findByTestId("ai-proposal");
     expect(within(proposal).getByText(/Rename col-backlog/)).toBeInTheDocument();
+    expect(
+      within(proposal).getByText('Create "AI follow-up" in col-backlog')
+    ).toBeInTheDocument();
 
     await userEvent.click(within(proposal).getByRole("button", { name: "Confirm" }));
 

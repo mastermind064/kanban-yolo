@@ -47,7 +47,7 @@ This directory contains the existing frontend-only Kanban demo for the Project M
 - Backend-backed sign in should gate access to the Kanban board.
 - Card editing should be added when persistence is connected.
 - AI changes should be displayed as proposed operations and only applied after user confirmation.
-- Supported AI operations for the first AI version are `update_card`, `move_card`, and `rename_column`.
+- Supported AI operations for the first AI version are `create_card`, `update_card`, `move_card`, and `rename_column`.
 
 ## Commands
 

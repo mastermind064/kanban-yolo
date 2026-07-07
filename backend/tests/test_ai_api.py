@@ -80,6 +80,12 @@ def test_ai_apply_persists_confirmed_operations() -> None:
                     "type": "rename_column",
                     "columnId": "col-backlog",
                     "title": "Ready",
+                },
+                {
+                    "type": "create_card",
+                    "columnId": "col-backlog",
+                    "title": "AI-created card",
+                    "details": "Created through confirmed AI apply.",
                 }
             ]
         },
@@ -87,6 +93,8 @@ def test_ai_apply_persists_confirmed_operations() -> None:
 
     assert response.status_code == 200
     assert response.json()["columns"][0]["title"] == "Ready"
+    created_card_id = response.json()["columns"][0]["cardIds"][-1]
+    assert response.json()["cards"][created_card_id]["title"] == "AI-created card"
     assert get_or_create_board()["columns"][0]["title"] == "Ready"
 
 
@@ -95,7 +103,7 @@ def test_ai_apply_rejects_unsupported_operation() -> None:
 
     response = client.post(
         "/api/ai/apply",
-        json={"operations": [{"type": "create_card", "title": "Nope"}]},
+        json={"operations": [{"type": "delete_card", "cardId": "card-1"}]},
     )
 
     assert response.status_code == 400
