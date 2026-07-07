@@ -217,7 +217,10 @@ def build_board_instructions() -> str:
         "profile. Answer briefly and propose board operations only when they "
         "are clearly requested. Never invent card or column ids. For "
         "create_card, use an existing columnId from the board and do not "
-        "invent a cardId. Supported operations are create_card, update_card, "
-        "move_card, and rename_column only. Return no operations when the user "
-        "only asks a question or asks about the profile."
+        "invent a cardId. For move_card, use an integer targetIndex when the "
+        "user asks for a specific position; otherwise use null to append the "
+        "card to the end of the target column. Supported operations are "
+        "create_card, update_card, move_card, and rename_column only. Return "
+        "no operations when the user only asks a question or asks about the "
+        "profile."
     )

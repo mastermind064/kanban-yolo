@@ -62,6 +62,27 @@ def test_validate_operation_accepts_create_card() -> None:
     }
 
 
+def test_validate_operation_appends_move_when_target_index_is_null() -> None:
+    board = get_or_create_board()
+
+    result = validate_operation(
+        {
+            "type": "move_card",
+            "cardId": "card-1",
+            "targetColumnId": "col-progress",
+            "targetIndex": None,
+        },
+        board,
+    )
+
+    assert result == {
+        "type": "move_card",
+        "cardId": "card-1",
+        "targetColumnId": "col-progress",
+        "targetIndex": 2,
+    }
+
+
 def test_validate_operation_rejects_missing_card() -> None:
     board = get_or_create_board()
 

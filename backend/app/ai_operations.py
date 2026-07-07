@@ -67,15 +67,17 @@ def validate_operation(operation: Any, board: BoardData) -> dict[str, Any]:
 
     card_id = require_string(operation.get("cardId"), "cardId")
     target_column_id = require_string(operation.get("targetColumnId"), "targetColumnId")
-    target_index = operation.get("targetIndex")
-    if not isinstance(target_index, int):
-        raise AIOperationError("targetIndex must be an integer")
     if card_id not in board["cards"]:
         raise AIOperationError("Card not found")
     target_column = find_column(board, target_column_id)
     target_card_count = len(
         [existing_id for existing_id in target_column["cardIds"] if existing_id != card_id]
     )
+    target_index = operation.get("targetIndex")
+    if target_index is None:
+        target_index = target_card_count
+    if not isinstance(target_index, int) or isinstance(target_index, bool):
+        raise AIOperationError("targetIndex must be an integer")
     if target_index < 0 or target_index > target_card_count:
         raise AIOperationError("Target index is out of range")
     return {
